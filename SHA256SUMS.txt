@@ -1,0 +1,4 @@
+848eb5f397bbea81ca37a5e8687e58c203dcd7e37bb053154379a9e2c102a5db  Log-Sentinel-2.0-Windows-x64.zip
+f36d67e6ccbb87bf8f15454a71598acc874384f494e0cbb447d2a717527a92be  Log-Sentinel-Viewer.zip
+c475e8ee9ab8848db94e5c41cbb361b11a8059c982e6ec6d12ff42ab16f9ee84  Log-Sentinel.html
+a1523e1908c8463097aace5c820942d8682b91f7dea982ae006b34a4433fccb4  Report.pdf
