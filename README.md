@@ -1,21 +1,27 @@
-<div align="center">
+# Log Sentinel
 
-# 🔍 Log Sentinel v1.3.0
-### **Zero-Dependency Python Threat Detection & SOC L1/L2 Incident Triage Engine**
+**GUI 2.0.0 · Python engine 1.3.0**
 
-[![CI Status](https://img.shields.io/github/actions/workflow/status/Voobrazhenie21-lab/log-sentinel/ci.yml?branch=main&style=for-the-badge&logo=github-actions&label=Pytest%20CI)](https://github.com/Voobrazhenie21-lab/log-sentinel/actions)
-[![Live Demo](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-38bdf8?style=for-the-badge&logo=github)](https://voobrazhenie21-lab.github.io/log-sentinel/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-v15_Mapped-ef4444?style=for-the-badge)](https://attack.mitre.org/)
-[![Wazuh SIEM](https://img.shields.io/badge/Wazuh_SIEM-Rule_Equivalent-00599C?style=for-the-badge)](https://wazuh.com/)
+Investigate Linux, Apache and Windows logs on your own computer. Select a host to review its alerts, compare timestamps and export your findings as a PDF. The desktop app works offline and opens in your browser.
 
-<p align="center">
-  <b>Automated correlation of Linux <code>auth.log</code>, Apache <code>access.log</code>, and Windows Security / Sysmon / Defender / WER Event Logs into actionable SOC L1/L2 alerts with MITRE ATT&amp;CK mapping and Wazuh SIEM rule parity.</b>
-</p>
+[**Download for Windows x64**](https://github.com/Voobrazhenie21-lab/log-sentinel/releases/download/gui-v2.0.0/Log-Sentinel-2.0-Windows-x64.zip) · [Offline HTML viewer](https://github.com/Voobrazhenie21-lab/log-sentinel/releases/download/gui-v2.0.0/Log-Sentinel.html) · [Release notes](https://github.com/Voobrazhenie21-lab/log-sentinel/releases/tag/gui-v2.0.0) · [Руководство на русском](README-GUI.md)
 
-[🏠 **Сайт-визитка / Portfolio**](https://voobrazhenie21-lab.github.io/) &bull; [🌐 **View Live Interactive SOC Triage Dashboard**](https://voobrazhenie21-lab.github.io/log-sentinel/) &bull; [🛡️ **Related DFIR Case Study (`acme.skb`)**](https://github.com/Voobrazhenie21-lab/blue-team-incident-investigation)
+![Log Sentinel showing four hosts and eleven alerts from the bundled training logs](Overview.png)
 
-</div>
+## Try the desktop app
+
+1. Extract the Windows ZIP and run `Log-Sentinel-2.0-Windows-x64.exe`. Python is included. Keep the console open and use **Ctrl+C** to exit. The executable is unsigned. [Verify the SHA-256 checksums](https://github.com/Voobrazhenie21-lab/log-sentinel/releases/download/gui-v2.0.0/SHA256SUMS.txt) before running it.
+2. Choose **Import** and select the four raw files in `samples/` together. Leave out `sample_report.json`, which is the precomputed report. The four logs produce **36 events and 11 alerts** across **4 hosts**.
+3. Open **Timeline** to switch between alerts and parsed events. Select **Save** to add analyst notes. **History** stores saved investigations locally in an unencrypted SQLite database.
+4. Export the full report with **PDF** or **JSON**. Review it for sensitive data before sharing. The offline HTML viewer can open JSON reports without installing Python.
+
+On Linux, macOS or Windows with Python 3.10+ and SQLite, run the following commands from a source checkout. No additional Python packages are required at runtime.
+
+```bash
+python gui.py
+```
+
+The interface supports English and Russian. The original rule descriptions and evidence stay in the language of the report. [View the light theme and event timeline](Timeline.png) · [Open the existing CLI dashboard](https://voobrazhenie21-lab.github.io/log-sentinel/)
 
 ---
 
@@ -74,7 +80,7 @@ flowchart LR
 
 ---
 
-## 🚀 Quick Start
+## 🚀 CLI quick start
 
 ### 1. Clone & Run (Zero External Dependencies!)
 
@@ -94,8 +100,8 @@ python -m log_sentinel analyze samples/ --json-out samples/sample_report.json --
 ==============================================================================
 🔍 LOG SENTINEL v1.3.0 — SOC L1/L2 THREAT DETECTION & TRIAGE REPORT
 ==============================================================================
-Total Normalized Events Parsed : 29
-Total Correlated Alerts Fired  : 10
+Total Normalized Events Parsed : 36
+Total Correlated Alerts Fired  : 11
 ------------------------------------------------------------------------------
 [1] [CRITICAL] LS-RULE-001: Web Shell Upload & Execution Detected (DVWA / Unrestricted Upload)
     Host / Source IP : web-server <- 10.0.10.254 (User: root / www-data)
@@ -130,6 +136,9 @@ pytest -v
 
 ```text
 log-sentinel/
+├── gui.py                   # Local browser app and optional SQLite history
+├── ui/                      # Offline browser assets, translations and PDF export
+├── windows/                 # Portable launcher and build script
 ├── log_sentinel/
 │   ├── __init__.py          # Package metadata (v1.3.0)
 │   ├── __main__.py          # CLI entry point (python -m log_sentinel)
@@ -141,9 +150,12 @@ log-sentinel/
 ├── samples/                 # Real-world forensic log dataset (modeled on acme.skb incident)
 │   ├── apache_access.log
 │   ├── linux_auth.log
+│   ├── security_events.csv
 │   ├── windows_security_events.json
 │   └── sample_report.json
 ├── tests/
+│   ├── test_gui.py          # GUI backend and sample parity tests
+│   ├── ui.cjs               # Playwright browser checks
 │   └── test_log_sentinel.py # Automated Pytest suite
 ├── index.html               # Pre-rendered Interactive SOC Dashboard for GitHub Pages
 └── pyproject.toml           # PEP 621 packaging configuration
@@ -151,7 +163,7 @@ log-sentinel/
 
 ---
 
-## 🗺️ Roadmap & Evolution (`v1.0` $\rightarrow$ `v1.3.0`)
+## 🗺️ Engine history (`v1.0` $\rightarrow$ `v1.3.0`)
 
 - [x] **Pass-the-Hash Detection (`Event ID 4624`, LogonType 3, `NtLmSsp`, `KeyLength=0`)** — *Implemented in `v1.2.0` (`LS-RULE-005`, Wazuh Rule `92652` parity)*
 - [x] **Automated Unit Tests (`pytest`) & GitHub Actions CI Matrix (Python 3.10–3.13)** — *Implemented in `v1.2.0`*
@@ -169,5 +181,3 @@ log-sentinel/
 - 🔗 **LinkedIn:** [linkedin.com/in/aleksei-zharkou](https://www.linkedin.com/in/aleksei-zharkou)  
 - 💬 **Telegram:** [@Voobrazhenie_20](https://t.me/Voobrazhenie_20)  
 - 🐙 **GitHub Portfolio:** [github.com/Voobrazhenie21-lab](https://github.com/Voobrazhenie21-lab)
-
-
