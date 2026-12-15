@@ -1,5 +1,7 @@
 import base64
+import tempfile
 import unittest
+from unittest.mock import patch
 import gui
 
 
@@ -21,13 +23,40 @@ class GuiTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gui.analyze(files)
 
+    def test_analysis_does_not_write_uploads(self):
+        content = (gui.ROOT / "samples/security_events.csv").read_bytes()
+        upload = {"name": "Данные.CSV", "data": base64.b64encode(content).decode()}
+        with patch("builtins.open", side_effect=AssertionError("Unexpected file I/O")), \
+             patch("io.open", side_effect=AssertionError("Unexpected file I/O")), \
+             patch("tempfile.TemporaryDirectory", side_effect=AssertionError("Unexpected staging")):
+            report = gui.analyze([upload, upload])
+        self.assertEqual(len(report["timeline"]), 12)
+
+    def test_jsonl_and_text_in_upload_order(self):
+        files = [
+            {"name": "events.JSONL", "data": base64.b64encode(
+                b'{"EventID":4624}\r\n\r\n{"EventID":4625}').decode()},
+            {"name": "auth.txt", "data": base64.b64encode(
+                (gui.ROOT / "samples/linux_auth.log").read_bytes()).decode()},
+        ]
+        timeline = gui.analyze(files)["timeline"]
+        self.assertEqual([e["event_id"] for e in timeline[:2]], ["4624", "4625"])
+        self.assertGreater(len(timeline), 2)
+
+    def test_reject_unsupported_inputs(self):
+        for name in ("", ".csv", "report", "report.db", None):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                gui.analyze([{"name": name, "data": ""}])
+        with patch.object(gui, "LIMIT", 1), self.assertRaises(ValueError):
+            gui.analyze([{"name": "a.log", "data": "YQ=="}] * 2)
+
     def test_export(self):
         self.assertIn(b'const key=""', gui.build_page())
         self.assertNotIn(b'__SAMPLE__', gui.build_page())
 
 class StorageTest(unittest.TestCase):
     def setUp(self):
-        self.temp = gui.tempfile.TemporaryDirectory()
+        self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.folder = gui.Path(self.temp.name)
 

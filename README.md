@@ -1,20 +1,20 @@
 # Log Sentinel
 
-**GUI 2.0.0 · Python engine 1.3.0**
+**GUI 2.0.1 · Python engine 1.3.0**
 
 [![Tests](https://github.com/Voobrazhenie21-lab/log-sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Voobrazhenie21-lab/log-sentinel/actions/workflows/ci.yml) · [Portfolio](https://voobrazhenie21-lab.github.io/) · [DFIR case study](https://github.com/Voobrazhenie21-lab/blue-team-incident-investigation)
 
-Investigate Linux, Apache and Windows logs on your own computer. Select a host to review its alerts, compare timestamps and export your findings as a PDF. The desktop app works offline and opens in your browser.
+Investigate Linux, Apache and Windows logs on your own computer. Select a host to review its alerts, compare timestamps and export your findings as a PDF. The desktop app opens in your browser and parses uploaded logs in memory. It works offline.
 
-[**Download for Windows x64**](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/c24a4512951f527db6acd747c10619ce95bdbce4/Log-Sentinel-2.0-Windows-x64.zip) · [Offline viewer ZIP](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/c24a4512951f527db6acd747c10619ce95bdbce4/Log-Sentinel-Viewer.zip) · [Release notes](https://github.com/Voobrazhenie21-lab/log-sentinel/releases/tag/gui-v2.0.0) · [Руководство на русском](README-GUI.md)
+[**Download for Windows x64**](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/10a11542967ae072624ed3c2bdaf39456c078f2c/Log-Sentinel-2.0.1-Windows-x64.zip) · [Offline viewer ZIP](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/10a11542967ae072624ed3c2bdaf39456c078f2c/Log-Sentinel-Viewer.zip) · [Release notes](https://github.com/Voobrazhenie21-lab/log-sentinel/releases/tag/gui-v2.0.1) · [Руководство на русском](README-GUI.md)
 
 ![Log Sentinel showing four hosts and eleven alerts from the bundled training logs](Overview.png)
 
-[Sample PDF](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/c24a4512951f527db6acd747c10619ce95bdbce4/Report.pdf) · [All downloads](https://github.com/Voobrazhenie21-lab/log-sentinel/tree/downloads/gui-2.0.0)
+[Sample PDF](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/10a11542967ae072624ed3c2bdaf39456c078f2c/Report.pdf) · [All downloads](https://github.com/Voobrazhenie21-lab/log-sentinel/tree/downloads/gui-2.0.1)
 
 ## Try the desktop app
 
-1. Extract the Windows ZIP and run `Log-Sentinel-2.0-Windows-x64.exe`. Python is included. Keep the console open and use **Ctrl+C** to exit. The executable is unsigned. [Verify the SHA-256 checksums](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/c24a4512951f527db6acd747c10619ce95bdbce4/SHA256SUMS.txt) before running it.
+1. Extract the Windows ZIP and run `Log-Sentinel-2.0.1-Windows-x64.exe`. Python is included. Keep the console open and use **Ctrl+C** to exit. The executable is unsigned. [Verify the SHA-256 checksums](https://raw.githubusercontent.com/Voobrazhenie21-lab/log-sentinel/10a11542967ae072624ed3c2bdaf39456c078f2c/SHA256SUMS.txt) before running it.
 2. Choose **Import** and select the four raw files in `samples/` together. Leave out `sample_report.json`, which is the precomputed report. The four logs produce **36 events and 11 alerts** across **4 hosts**.
 3. Open **Timeline** to switch between alerts and parsed events. Select **Save** to add analyst notes. **History** stores saved investigations locally in an unencrypted SQLite database.
 4. Export the full report with **PDF** or **JSON**. Review it for sensitive data before sharing. Extract the viewer ZIP and open Log-Sentinel.html to read JSON reports without installing Python.

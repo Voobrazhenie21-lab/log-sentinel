@@ -20,7 +20,7 @@ with ZipFile(source) as archive, ZipFile("runtime.zip", "w", ZIP_DEFLATED) as bu
                 bundle.write(path,path.relative_to(root.parent))
 subprocess.run(["rsrc","-ico","sentinel.ico","-o","icon.syso","-arch","amd64"],check=True)
 try:
-    subprocess.run(["go","build","-trimpath","-ldflags=-s -w","-o","../Log-Sentinel-2.0-Windows-x64.exe","."],
+    subprocess.run(["go","build","-trimpath","-ldflags=-s -w","-o","../Log-Sentinel-2.0.1-Windows-x64.exe","."],
                    env={**os.environ,"GOOS":"windows","GOARCH":"amd64","CGO_ENABLED":"0","GO111MODULE":"off"},check=True)
 finally:
     Path("runtime.zip").unlink()

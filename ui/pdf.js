@@ -6,7 +6,7 @@ function makePDF(){
  }
  const navy='#17213b',gray='#52607b',purple='#624bd3';
  const colors={CRITICAL:'#cf3450',HIGH:'#b85d12',MEDIUM:'#147aba',LOW:'#008b72'};
- pdf.setProperties({title:'Log Sentinel · '+$('filename').textContent,creator:'Log Sentinel 2.0'});
+ pdf.setProperties({title:'Log Sentinel · '+$('filename').textContent,creator:'Log Sentinel 2.0.1'});
  function text(value,x,y,size=10,color=navy,bold=false){
   pdf.setFont('LS',bold?'bold':'normal').setFontSize(size).setTextColor(color);
   pdf.text(String(value),x,y);
@@ -67,7 +67,7 @@ function makePDF(){
  const n=pdf.getNumberOfPages();
  for(let i=1;i<=n;i++){
   pdf.setPage(i);rule(797);
-  text('Log Sentinel 2.0    /    '+L('Для внутреннего использования','Internal use'),40,817,9,gray);
+  text('Log Sentinel 2.0.1    /    '+L('Для внутреннего использования','Internal use'),40,817,9,gray);
   text(i+' / '+n,500,817,9,gray);
  }
  return pdf;

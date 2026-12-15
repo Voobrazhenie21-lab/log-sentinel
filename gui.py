@@ -6,12 +6,11 @@ import sys
 import os
 import sqlite3
 from contextlib import closing
-import tempfile
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from log_sentinel.parsers import load_events_from_path
+from log_sentinel.parsers import parse_log_content
 from log_sentinel.engine import DetectionEngine
 from log_sentinel.reporter import generate_json_report
 
@@ -33,19 +32,25 @@ def build_page(key=""):
     return template.replace("__LOCAL_KEY__", key).replace("__SAMPLE__", data).encode()
 
 
-def analyze(files):
+def analyze(files: list) -> dict:
+    """Decode uploads in request order without constructing any filesystem paths."""
     if not isinstance(files, list) or not 1 <= len(files) <= 40:
         raise ValueError
     total = 0
-    with tempfile.TemporaryDirectory() as directory:
-        for i, item in enumerate(files):
-            suffix = Path(item["name"]).suffix.lower()
-            content = base64.b64decode(item["data"], validate=True)
-            total += len(content)
-            if suffix not in EXT or total > LIMIT:
-                raise ValueError
-            (Path(directory) / f"{i:03d}{suffix}").write_bytes(content)
-        events = load_events_from_path(Path(directory))
+    events = []
+    for item in files:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+            raise ValueError
+        stem, dot, extension = item["name"].rpartition(".")
+        suffix = dot + extension.lower()
+        if not stem or suffix not in EXT:
+            raise ValueError
+        content = base64.b64decode(item["data"], validate=True)
+        total += len(content)
+        if total > LIMIT:
+            raise ValueError
+        text = content.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+        events.extend(parse_log_content(text, suffix))
     report = generate_json_report(events, DetectionEngine().analyze(events))
     report["timeline"] = [
         {k: getattr(event, k) for k in ("timestamp", "host", "source_type", "event_id", "action", "status")}
@@ -126,7 +131,7 @@ def main():
         server.page = build_page(server.key)
         url = "http://" + server.address + "/"
         if "--no-browser" not in sys.argv:
-            print("Log Sentinel 2.0 | Ctrl+C to exit", flush=True)
+            print("Log Sentinel 2.0.1 | Ctrl+C to exit", flush=True)
         print(url, flush=True)
         if "--no-browser" not in sys.argv:
             try:
