@@ -163,6 +163,29 @@ def parse_windows_csv_content(content: str) -> List[NormalizedEvent]:
     return parse_windows_json_records(rows)
 
 
+def parse_log_content(content: str, suffix: str) -> List[NormalizedEvent]:
+    """Normalize one log in memory. The suffix selects the input format only."""
+    if suffix == ".csv":
+        return parse_windows_csv_content(content)
+    if suffix == ".json":
+        try:
+            return parse_windows_json_records(json.loads(content))
+        except json.JSONDecodeError:
+            pass  # Preserve the CLI fallback for line-based logs.
+
+    events: List[NormalizedEvent] = []
+    for line in content.splitlines():
+        if suffix == ".jsonl":
+            if line.strip():
+                try:
+                    events.extend(parse_windows_json_records(json.loads(line)))
+                except json.JSONDecodeError:
+                    continue
+        else:
+            events.extend(parse_linux_auth_line(line) or parse_apache_line(line) or [])
+    return events
+
+
 def load_events_from_path(target_path: Path) -> List[NormalizedEvent]:
     """Recursively load and normalize logs from a file or directory."""
     files: List[Path] = []
@@ -178,34 +201,5 @@ def load_events_from_path(target_path: Path) -> List[NormalizedEvent]:
     all_events: List[NormalizedEvent] = []
     for file_path in files:
         content = file_path.read_text(encoding="utf-8", errors="replace")
-        suffix = file_path.suffix.lower()
-        if suffix == ".csv":
-            all_events.extend(parse_windows_csv_content(content))
-            continue
-        if suffix == ".json":
-            try:
-                parsed_json = json.loads(content)
-                all_events.extend(parse_windows_json_records(parsed_json))
-                continue
-            except json.JSONDecodeError:
-                pass
-        elif suffix == ".jsonl":
-            for line in content.splitlines():
-                if line.strip():
-                    try:
-                        all_events.extend(parse_windows_json_records(json.loads(line)))
-                    except json.JSONDecodeError:
-                        pass
-            continue
-
-        # Line-based log parsing (Linux auth.log or Apache access.log)
-        for line in content.splitlines():
-            ev = parse_linux_auth_line(line)
-            if ev:
-                all_events.extend(ev)
-                continue
-            ev_web = parse_apache_line(line)
-            if ev_web:
-                all_events.extend(ev_web)
-
+        all_events.extend(parse_log_content(content, file_path.suffix.lower()))
     return all_events

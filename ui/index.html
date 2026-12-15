@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Sentinel 2.0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e15;--panel:#141721;--line:#282c3b;--dim:#9ba3ba;--ink:#f3f4fb;--accent:#a69aff;--violet:#7961f4;--red:#ff697e;--orange:#ffad63;--blue:#59baff;--mint:#47d6b2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;transition:background .15s,color .15s,border-color .15s}
+svg{vertical-align:middle;flex:none}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px;line-height:1.2}h2{font-size:17px;letter-spacing:-.25px}h3{font-size:15px}small,.dim{color:var(--dim);font-size:13px}
+.flex,.spread,nav,header,.btn,.brand,.tools,.tab,.logo,.file,.pill,.round,.search{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.wrap{width:min(92%,1420px);margin-inline:auto}
+header{background:#11131c;border-bottom:1px solid var(--line);height:72px}header .wrap{height:100%}.brand{font-weight:700;letter-spacing:-.65px;font-size:21px;gap:9px;white-space:nowrap}.brand b{color:var(--accent)}
+nav{height:100%;margin-left:clamp(12px,4vw,72px);gap:20px}
+.tab{color:var(--dim);font-weight:500;padding:0 8px;height:100%;border-bottom:2px solid transparent;gap:8px}
+.tab:hover,.tab.on{color:#c0b5ff}.tab.on{border-color:#9b85ff}
+.status{font-size:12px;color:#b8bed1;margin-left:auto}.light,.dot{height:8px;width:8px;border-radius:50%;display:inline-block;flex:none;background:var(--mint)}.light{box-shadow:0 0 0 4px #19312f}.round{justify-content:center;width:36px;height:36px;border-radius:10px;color:var(--dim)}.round:hover,.btn:hover,.legend button:hover,.node:hover{background:#242839;color:white}
+main{padding:30px 0 24px}
+.head{margin-bottom:24px}.file{margin-top:9px;gap:8px;color:var(--dim);font-size:13px;flex-wrap:wrap;overflow-wrap:anywhere}.badge{font-size:11px;padding:2px 7px;background:#282343;color:#bbacff;border-radius:5px}
+.btn,select,.search{border:1px solid #303445;background:#191c28;border-radius:9px;min-height:39px;padding:0 14px;font-size:13px;font-weight:500;white-space:nowrap;justify-content:center}
+.primary{background:var(--violet);color:white;border-color:#917cff;box-shadow:0 3px 12px #5f44ff22}.primary:hover{background:#8e78ff}
+.panels{display:grid;grid-template-columns:1.62fr 1fr;gap:18px;margin-bottom:20px}
+.card,dialog{border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}
+.top{padding:19px 22px 10px;gap:4px}.top span{font-size:12px;color:var(--dim)}
+.mapcard{background:radial-gradient(ellipse at 50% 60%,#211d3955,transparent 68%),var(--panel);position:relative}
+.map{position:relative;height:246px;isolation:isolate;overflow:hidden}
+.map:before{position:absolute;content:"";inset:0;background:radial-gradient(#40425f 1px,transparent 1.2px) 50% 50%/18px 18px;opacity:.65;mask-image:linear-gradient(transparent,#000 17%,#000 83%,transparent);z-index:-2}
+.wires{width:100%;height:100%;position:absolute;z-index:-1;inset:0}
+.center,.target{position:absolute;transform:translate(-50%,-50%);text-align:center;top:46%;left:50%}
+.center{pointer-events:none}.target{width:35%;padding:4px;border-radius:10px;display:grid;place-items:center;gap:5px}
+.target:hover .device,.target.selected .device{background:#38305a;border-color:#b8adff;box-shadow:0 0 15px #775dff50}
+.device{background:linear-gradient(#302b49,#211f36);border:1px solid #594e82;border-radius:12px;width:46px;height:42px;display:grid;place-items:center;color:#c3b9ff;position:relative}
+.device b{position:absolute;top:-6px;right:-9px;background:#392b41;border:1px solid #704056;border-radius:50%;width:19px;font:600 11px/17px Arial;color:#ff94a7}
+.target strong{font:500 12px/1.3 ui-monospace,monospace;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#151723;padding:0 4px}
+.donutbox{display:flex;align-items:center;justify-content:space-evenly;height:246px;padding:0 16px 12px;gap:5%}.donut{position:relative;width:48%;max-width:195px;flex:none}.donut svg{width:100%}.donut circle[data-name]{cursor:pointer;transition:stroke-width .2s}.donut circle[data-name]:hover{stroke-width:15}.number{position:absolute;inset:0;display:grid;align-content:center;text-align:center;pointer-events:none;color:var(--dim);font-size:13px}.number b{color:var(--ink);font:600 38px/1.15 Arial;letter-spacing:-1px}
+.legend{width:49%;max-width:240px}.legend button{width:100%;border-radius:6px;padding:8px;display:flex;align-items:center;gap:9px;font-size:13px;color:#d2d6e6}.legend b{margin-left:auto;font-size:14px;color:white}.legend button.on{background:#27253d}
+.toolbar{padding:18px 21px;flex-wrap:wrap}.tools{flex-wrap:wrap}.total{font-size:12px;border:1px solid #373a49;border-radius:6px;color:#b8bcd2;padding:0 7px;background:#202330}
+.search,select{background:#10121b;min-height:35px;padding:0 10px;color:#c9cee2;max-width:210px;font-size:13px}.search input{width:155px;border:0;background:transparent;outline:0;min-width:0}.search{color:#8f98b4}.search input{color:white}input::placeholder{color:#8790a9}.search:focus-within,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap;font-size:13px}th,td{padding:14px 16px;border-top:1px solid var(--line)}th{color:var(--dim);font-weight:500;background:#181b26;font-size:12px;padding-block:11px}th:first-child,td:first-child{padding-left:22px}td:last-child{color:#828aa1;text-align:right}tbody tr{cursor:pointer}tbody tr:hover,tbody tr:focus-within{background:#1e2132}
+.cell{text-align:left;font-weight:500;max-width:clamp(280px,29vw,480px);white-space:normal;line-height:1.4;overflow-wrap:anywhere}.cell small{display:block;font:11px/1.8 monospace;color:#959fb7;margin-top:3px}
+.pill{color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,transparent);padding:4px 9px;border-radius:6px;font-size:12px;gap:7px;width:max-content;font-weight:500}.pill .dot{background:currentColor;width:6px;height:6px}
+.host{color:#cdd1e2;font-size:13px;max-width:210px;overflow:hidden;text-overflow:ellipsis}.host svg{color:#969db7;margin-right:8px}
+code,.mono{font:12px/1.5 ui-monospace,Consolas,monospace;color:#bec4da}.time{color:#b1b8ce;font-size:13px}
+.link{color:var(--accent);font-size:13px}.link:hover{text-decoration:underline}.empty{padding:48px 15px;text-align:center;color:var(--dim)}.pages{border-top:1px solid var(--line);padding:12px 22px}.pages button:disabled{opacity:.35;cursor:default}footer{padding:22px 2px;color:#818aa2;font-size:12px}
+dialog{color:var(--ink);width:min(94vw,510px);padding:24px;max-height:90dvh;overflow:auto;box-shadow:0 20px 70px #0007}dialog::backdrop{background:#060812ad;backdrop-filter:blur(4px)}
+#detail{margin:0 0 0 auto;width:min(100%,560px);max-height:none;height:100dvh;border-radius:0;overflow-wrap:anywhere}
+dialog h2{font-size:21px;line-height:1.35}dialog h3{margin:20px 0 10px}dialog p{color:#c3c8da;margin:14px 0}
+dl{display:grid;grid-template-columns:35% 1fr;gap:10px;margin:20px 0;font-size:13px}dt{color:var(--dim)}dd{margin:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1019;color:#c8d1eb;border-radius:8px;padding:13px;font-size:12px}ol{padding-left:20px;color:#c3c8da}li{margin-bottom:10px}
+.drop{border:1px dashed #7870b5;border-radius:13px;padding:30px 14px;display:grid;text-align:center;justify-items:center;gap:13px;background:#1b1b30;margin:20px 0;color:#b9abff}.drop.over{background:#373457}.drop strong{color:white;font-size:16px}
+#error{color:#ff96a6}.nodegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}.node{padding:22px;display:grid;gap:14px;text-align:left;overflow-wrap:anywhere}.node .device{margin-bottom:4px}
+[hidden]{display:none!important}
+@media(max-width:1100px){.wrap{width:94%}.panels{grid-template-columns:1.4fr 1fr}.legend button{padding:7px 2px}.donutbox{gap:4%}.top{padding-inline:16px}nav{gap:5px;margin-left:20px}td,th{padding-inline:10px}.tech{display:none}}
+@media(max-width:880px){.panels{grid-template-columns:1fr}.map{height:235px}.donutbox{height:184px;justify-content:center;gap:10%}.donut{max-width:156px}.status{display:none}header .round{margin-left:auto}.head{flex-wrap:wrap;gap:18px}.tools{width:100%}.target strong{font-size:11px}.tech{display:table-cell}}
+@media(max-width:680px){header{height:104px}header .wrap{flex-wrap:wrap;gap:0;align-content:space-between;padding-top:12px}nav{order:3;width:100%;height:48px;margin:0;justify-content:space-around}.tab{font-size:13px}.wrap{width:93%}main{padding-top:22px}.head h1{font-size:25px}.file{font-size:12px}.head{margin-bottom:16px}.head>.flex{width:100%}.btn{flex:1;padding-inline:8px}.panels{gap:14px;margin-bottom:14px}.center{scale:.8;transform-origin:0 0}.target{width:37%}.top h2{font-size:16px}.top span{font-size:11px}.toolbar{padding:14px}.tools{display:grid;grid-template-columns:1fr 1fr}.search{grid-column:1/-1;max-width:none}.search input{flex:1}select{min-width:0;max-width:100%}.tech,thead,td:last-child{display:none}table,tbody{display:block}tbody tr{border-top:1px solid var(--line);padding:15px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}td,td:first-child{border:0;padding:0}td:first-child{width:100%}.cell{max-width:100%;font-size:14px}.host,.time{font-size:12px}.host{max-width:160px}.pages{padding:10px 14px}.legend button{font-size:12px}.number b{font-size:32px}.donutbox{gap:6%}footer{flex-wrap:wrap}}
+/*extra.css*/
+</style>
+<header><div class="wrap flex">
+<div class="brand"><svg width="34" height="38" viewBox="0 0 36 40" fill="none"><path d="M18 2 33 8V19Q33 30 18 38Q3 30 3 19V8Z" fill="#8065ff"/><path d="M18 2V38Q33 30 33 19V8Z" fill="#ac99ff"/><path d="M4 20H11L15 13L20 26L24 18H32" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span>Log <b>Sentinel</b></span></div>
+<nav id="nav"></nav>
+<div class="status flex"><i class="light"></i>Локальный режим</div>
+<button id="lang" class="round">EN</button><button id="theme" class="round" aria-label="Тема"></button>
+<button class="round" data-icon="help" aria-label="Справка" title="Справка" id="help"></button>
+</div></header>
+<main class="wrap">
+<div class="head spread"><div><h1 id="title">Обзор отчёта</h1><div class="file"><i data-icon="file"></i><span id="filename"></span><span class="badge" id="demo">Пример</span></div></div>
+<div class="flex actions"><button class="btn" id="bookmark"><i data-icon="bookmark"></i>Сохранить</button><button class="btn" id="pdf"><i data-icon="file"></i>PDF</button><button class="btn" id="save"><i data-icon="down"></i>JSON</button><button class="btn primary" id="open"><i data-icon="up"></i>Загрузить</button></div></div>
+<div class="panels" id="overview">
+<div class="card mapcard"><div class="top spread"><h2>Карта узлов</h2><span id="mapinfo"></span></div><div class="map" id="map"></div></div>
+<div class="card"><div class="top spread"><h2>Приоритет сигналов</h2><button id="clearChart" class="link" hidden>Сбросить</button></div><div class="donutbox"><div class="donut" id="chart"></div><div id="legend" class="legend"></div></div></div>
+</div>
+<div class="nodegrid" id="nodes" hidden></div>
+<section id="chronology" class="card" hidden></section>
+<section id="history" hidden></section>
+<div class="card" id="results">
+<div class="toolbar spread">
+<div class="flex"><h2>Сигналы</h2><span class="total" id="total"></span><button id="clear" class="link" hidden>Сбросить</button></div>
+<div class="tools">
+<label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Поиск сигналов" aria-label="Поиск сигналов"></label>
+<select id="severity" aria-label="Приоритет"></select><select id="host" aria-label="Узел"></select>
+</div></div>
+<div class="tablewrap"><table><thead><tr><th>Название сигнала</th><th>Приоритет</th><th>Узел</th><th class="tech">MITRE ATT&amp;CK</th><th>Первое событие</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty" hidden></div><div class="pages spread"><small id="range"></small><div class="flex"><button id="prev" class="round" aria-label="Назад" data-icon="left"></button><span id="page"></span><button id="next" class="round" aria-label="Далее" data-icon="right"></button></div></div>
+</div>
+<footer class="spread"><span>Log Sentinel 2.0.1 · Engine <span id="version"></span></span><button class="link" id="reset">Вернуть пример</button></footer>
+</main>
+<div id="toast" hidden role="status"></div>
+<dialog id="editor"><div class="spread"><h2>Сохранить расследование</h2><button class="round" data-close data-icon="close" aria-label="Закрыть"></button></div>
+<form id="caseForm"><label for="caseName">Название</label><input required maxlength="120" id="caseName">
+<label for="note">Заметки аналитика</label><textarea id="note" maxlength="3000" rows="5"></textarea>
+<p id="storageNote"></p><p class="warning" id="saveError" role="alert"></p>
+<div class="flex"><button class="btn primary" id="commit">Сохранить</button><button class="btn" id="copyCase" type="button">Сохранить копию</button></div></form></dialog>
+<dialog id="detail" aria-label="Подробности сигнала"></dialog>
+<dialog id="importer"><div class="spread"><h2>Загрузка данных</h2><button class="round" data-close data-icon="close" aria-label="Закрыть"></button></div>
+<div class="drop" id="drop"><i data-icon="up"></i><strong id="hint"></strong><small id="accept"></small>
+<button class="btn primary" id="choose">Выбрать файлы</button><input id="files" type="file" hidden></div><p id="privacy"></p><p id="error" role="alert"></p>
+</dialog>
+<dialog id="info"><div class="spread"><h2>Как читать отчёт</h2><button class="round" data-close data-icon="close" aria-label="Закрыть"></button></div>
+<p>Карта группирует сигналы по узлам. В заголовке указано число всех разобранных событий. На схеме показано до четырёх узлов с наибольшим числом сигналов. Все остальные доступны во вкладке «Узлы». Линии обозначают группировку, а не сетевые подключения.</p>
+<p>Нажми на узел или приоритет, чтобы отфильтровать таблицу. Открой сигнал для просмотра исходных записей. Диаграмма и экспорт всегда охватывают весь отчёт.</p>
+<p>В таблице показано исходное время. На шкале время с явным поясом приведено к UTC. Тексты правил и рекомендаций сохранены на языке отчёта.</p><p id="mode"></p></dialog>
+<script>
+
+const key="__LOCAL_KEY__", sample=__SAMPLE__;
+/*locale.js*/
+const $=id=>document.getElementById(id);
+const icons={
+ bookmark:'M6 3h12v18l-6-4-6 4z',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3',
+ history:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+ sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2M12 20v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ alert:'M2 12h5l3-9 4 18 3-9h5',
+ monitor:'M4 4h16q2 0 2 2v10H2V6q0-2 2-2zM12 16v4m-5 0h10',
+ server:'M3 3h18v7H3zM3 14h18v7H3zM6 6.5h1M6 17.5h1',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17h.1',
+ file:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6',
+ down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ up:'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+ search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5',
+ left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M6 18 18 6'
+};
+function icon(name,size=17){
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
+const esc=s=>String(s??'—').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+let levels,label;
+function localizeLists(){
+levels={CRITICAL:[L('Критический','Critical'),'var(--red)'],HIGH:[L('Высокий','High'),'var(--orange)'],MEDIUM:[L('Средний','Medium'),'var(--blue)'],LOW:[L('Низкий','Low'),'var(--mint)']};
+label=[L('Обзор','Overview'),L('Сигналы','Alerts'),L('Узлы','Hosts'),L('Хронология','Timeline'),L('История','History')];
+}
+localizeLists();
+const localNames={
+ 'LS-RULE-001':'Загрузка и запуск веб-оболочки',
+ 'LS-RULE-002':'Успешный вход после серии отказов SSH',
+ 'LS-RULE-003':'Серия неудачных входов в Windows',
+ 'LS-RULE-004':'Подозрительный запрос билета Kerberos',
+ 'LS-RULE-005':'Аномальный сетевой вход NTLM',
+ 'LS-RULE-006':'Изменение настроек защиты Windows',
+ 'LS-RULE-007':'След удалённого файла в отчёте о сбое',
+ 'LS-RULE-008':'Запуск программы с перенаправленного диска RDP',
+ 'LS-RULE-009':'Запрос Kerberos без предварительной проверки',
+ 'LS-RULE-010':'Доступ к памяти процесса LSASS'
+};
+const originals=new Map(sample.alerts.map(a=>[a.title,localNames[a.rule_id]]));
+const titleOf=a=>lang==='en'?a.title:originals.get(a.title)||a.title;
+let report,hosts,counts,view=0,page=0,fileCount=0;
+function word(n,one,few,many){
+ if(lang==='en')return n+' '+({'сигнал':'alert','событие':'event','файл':'file','узел':'host'}[one]||one)+(n===1?'':'s');
+ return n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many);
+}
+const signals=n=>word(n,'сигнал','сигнала','сигналов');
+function device(host,n){
+ return '<span class="device">'+icon(/server|^dc/i.test(host)?'server':'monitor',23)+'<b>'+n+'</b></span>';
+}
+function pill(s){
+ return '<span class="pill" style="--tone:'+levels[s][1]+'"><i class="dot"></i>'+levels[s][0]+'</span>';
+}
+function selectHost(name){
+ $('host').value=$('host').value===name?'':name;
+ if(view===2)navigate(1);
+ filter();
+}
+function topology(){
+ const n=report.summary.total_events_parsed;
+ $('mapinfo').textContent=word(hosts.length,'узел','узла','узлов')+' · '+word(n,'событие','события','событий');
+ const coords=[[],[[19,50]],[[19,50],[81,50]],[[19,28],[81,50],[19,75]],[[19,28],[81,28],[19,75],[81,75]]][Math.min(hosts.length,4)];
+ const paths=coords.map(([x,y])=>{
+   const side=x<50?1:-1,tx=x*10,ty=y*2.46-11;
+   const bend=tx+side*127;
+   const d='M'+tx+' '+ty+' H'+(bend-side*45)+' C'+(bend+side*10)+' '+ty+' '+(bend-side*10)+' 113 '+(bend+side*50)+' 113 H500';
+   return '<path d="'+d+'" stroke="#463b78" stroke-width="5" opacity=".35"/><path d="'+d+'" stroke="#8572eb" stroke-width="1.7" stroke-dasharray="5 5"/>';
+ }).join('');
+ $('map').innerHTML='<svg class="wires" viewBox="0 0 1000 246" preserveAspectRatio="none" fill="none">'+paths+'</svg>'+
+ '<div class="center"><svg width="144" height="148" viewBox="0 0 144 148" fill="none">'+
+ '<defs><linearGradient id="gem" x2="0.8" y2="1"><stop stop-color="#c3baff"/><stop offset="1" stop-color="#6645f3"/></linearGradient><radialGradient id="light"><stop stop-color="#7143ff" stop-opacity=".5"/><stop offset="1" stop-color="#7354ff" stop-opacity="0"/></radialGradient></defs>'+
+ '<circle cx="72" cy="74" r="72" fill="url(#light)"/><g stroke="#917cff"><circle cx="72" cy="74" r="67" opacity=".23" stroke-dasharray="2 5"/><circle cx="72" cy="74" r="55" opacity=".4"/><circle cx="72" cy="74" r="45" fill="#33275e" stroke-opacity=".5"/></g>'+
+ '<path d="M72 37 103 49V70Q103 94 72 111Q41 94 41 70V49Z" fill="url(#gem)" stroke="#d2c7ff" stroke-width="1.5"/><path d="M72 38 102 50V70Q102 93 72 110Z" fill="#5b39da" opacity=".42"/><path d="M51 73H62L68 60 76 86 83 70H94" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg></div>';
+ coords.forEach(([x,y],i)=>{
+   const [host,list]=hosts[i],btn=document.createElement('button');
+   btn.className='target';btn.style.left=x+'%';btn.style.top=y+'%';btn.title=host+' · '+signals(list.length);
+   btn.innerHTML=device(host,list.length)+'<strong>'+esc(host)+'</strong>';
+   btn.onclick=()=>selectHost(host);$('map').append(btn);
+ });
+ if(!hosts.length)$('map').innerHTML='<p class="empty">'+L('Узлов с сигналами нет','No affected hosts')+'</p>';
+}
+function drawChart(){
+ const size=report.alerts.length;
+ let offset=0,parts='';
+ for(const [name,[,color]] of Object.entries(levels)){
+   const count=counts[name],amount=size?100*count/size:0;
+   if(count){
+     const len=amount===100?100:amount-Math.min(0.9,amount*.3);
+     parts+='<circle data-name="'+name+'" r="43" cx="56" cy="56" pathLength="100" stroke="'+color+'" stroke-width="12" stroke-dasharray="'+len+' 100" stroke-dashoffset="'+(-offset)+'"><title>'+levels[name][0]+': '+count+'</title></circle>';
+     offset+=amount;
+   }
+ }
+ $('chart').innerHTML='<svg viewBox="0 0 112 112" fill="none"><g transform="rotate(-90 56 56)"><circle r="43" cx="56" cy="56" stroke="#262937" stroke-width="12"/>'+parts+'</g></svg><div class="number"><b>'+size+'</b>'+signals(size).split(' ')[1]+'</div>';
+ $('legend').innerHTML=Object.entries(levels).map(([k,[name,color]])=>'<button data-name="'+k+'"><i class="dot" style="background:'+color+'"></i>'+name+'<b>'+counts[k]+'</b></button>').join('');
+ document.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{
+   $('severity').value=$('severity').value===b.dataset.name?'':b.dataset.name;filter();
+ });
+}
+function navigate(i){
+ view=i;$('title').textContent=[L('Обзор отчёта','Report overview'),L('Все сигналы','All alerts'),L('Узлы с сигналами','Affected hosts'),L('Хронология','Timeline'),L('История расследований','Investigation history')][i];
+ $('overview').hidden=i!==0;$('results').hidden=i>=2;
+ $('chronology').hidden=i!==3;$('history').hidden=i!==4;
+ $('bookmark').hidden=$('pdf').hidden=$('save').hidden=i===4;
+ $('filename').parentElement.hidden=i===4;
+ if(i===3)timeline();
+ if(i===4)showHistory();
+ $('nodes').hidden=i!==2;
+ Array.from($('nav').children).forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});
+ if(i===2){
+   resetFilters();$('nodes').replaceChildren();
+   hosts.forEach(([h,list])=>{
+     const b=document.createElement('button');b.className='card node';
+     b.innerHTML=device(h,list.length)+'<h2>'+esc(h)+'</h2><span class="dim">'+signals(list.length)+' · '+L('Критических','Critical')+': '+list.filter(x=>x.severity==='CRITICAL').length+'</span><span class="link">'+L('К сигналам','View alerts')+' →</span>';
+     b.onclick=()=>selectHost(h);$('nodes').append(b);
+   });
+   if(!hosts.length)$('nodes').textContent=L('Узлов с сигналами нет','No affected hosts');
+ }
+}
+function navBar(){
+$('nav').replaceChildren();
+label.forEach((s,i)=>{
+ const b=document.createElement('button');b.className='tab';b.innerHTML=icon(['grid','alert','monitor','clock','history'][i])+s;
+ b.onclick=()=>navigate(i);$('nav').append(b);
+});
+}
+function loadReport(data,name,saved=null){
+ if(data?.tool!=='Log Sentinel'||!Array.isArray(data.alerts)||!Number.isSafeInteger(data.summary?.total_events_parsed)||data.summary.total_events_parsed<0||
+   data.alerts.some(a=>!a||!Object.hasOwn(levels,a.severity)||typeof a.severity!=='string'||
+   !['title','host','rule_id'].every(k=>typeof a[k]==='string'&&a[k].trim())||
+   !['evidence','remediation'].every(k=>Array.isArray(a[k])&&a[k].every(x=>typeof x==='string'))))
+   throw Error(L('Нужен JSON-отчёт Log Sentinel с разделами summary и alerts.','Choose a Log Sentinel JSON report with summary and alerts.'));
+ if(data.timeline!=null&&(!Array.isArray(data.timeline)||data.timeline.some(e=>!e||typeof e!=='object')))throw Error(L('Неверный формат хронологии','Invalid timeline format'));
+ current=saved;fileCount=0;report=data; timeMode='alerts';timelinePage=0;timeHost='';descending=false;
+ $('filename').textContent=name;$('demo').hidden=data!==sample;
+ $('version').textContent=data.version?'v'+data.version:'';
+ const groups=new Map();counts=Object.fromEntries(Object.keys(levels).map(k=>[k,0]));
+ for(const a of data.alerts){
+   if(!groups.has(a.host))groups.set(a.host,[]);
+   groups.get(a.host).push(a);counts[a.severity]++;
+ }
+ hosts=[...groups].sort((a,b)=>b[1].length-a[1].length);
+ $('host').replaceChildren(new Option(L('Все узлы','All hosts'),''),...hosts.map(([h])=>new Option(h,h)));
+ $('severity').replaceChildren(new Option(L('Все приоритеты','All severities'),''),...Object.entries(levels).map(([k,v])=>new Option(v[0],k)));
+ topology();drawChart();navigate(0);resetFilters();
+}
+function resetFilters(){
+ $('severity').value='';$('host').value='';$('query').value='';filter();
+}
+function filter(){page=0;render()}
+function displayTime(ts){
+ const s=String(ts??'—');
+ const d=s.match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d:\d\d:\d\d)/);
+ if(d)return d[3]+'.'+d[2]+' · '+d[4];
+ const a=s.match(/^(\d+)\/(\w+)\/\d{4}:(\d\d:\d\d:\d\d)/),b=s.match(/^(\w+)\s+(\d+) (\d\d:\d\d:\d\d)/);
+ if(!a&&!b)return s;
+ const month='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').indexOf(a?a[2]:b[1])+1;
+ return month?String(a?a[1]:b[2]).padStart(2,'0')+'.'+String(month).padStart(2,'0')+' · '+(a||b)[3]:s;
+}
+function render(){
+ const q=$('query').value.trim().toLowerCase(),s=$('severity').value,h=$('host').value;
+ const list=report.alerts.filter(a=>(!s||a.severity===s)&&(!h||a.host===h)&&(!q||[titleOf(a),a.title,a.rule_id,a.host,a.source_ip,a.target_user,a.mitre_technique,a.description].join(' ').toLowerCase().includes(q)));
+ page=Math.min(page,Math.max(0,Math.ceil(list.length/10)-1));
+ $('clear').hidden=!(q||s||h);$('clearChart').hidden=!s;
+ document.querySelectorAll('.legend button').forEach(b=>b.classList.toggle('on',s===b.dataset.name));
+ document.querySelectorAll('.target').forEach((b,i)=>b.classList.toggle('selected',hosts[i][0]===h));
+ $('total').textContent=list.length;
+ $('rows').replaceChildren();
+ const start=page*10;
+ for(const a of list.slice(start,start+10)){
+   const tr=document.createElement('tr');
+   tr.innerHTML='<td><button class="cell">'+esc(titleOf(a))+'<small>'+esc(a.rule_id)+'</small></button></td><td>'+pill(a.severity)+'</td><td class="host">'+icon(/server|^dc/i.test(a.host)?'server':'monitor',16)+esc(a.host)+'</td><td class="tech"><code>'+esc(String(a.mitre_technique??'—').split(' ')[0])+'</code></td><td class="time" title="'+esc(a.timestamp_first)+'">'+esc(displayTime(a.timestamp_first))+'</td><td>'+icon('right',16)+'</td>';
+   tr.onclick=()=>detail(a);$('rows').append(tr);
+ }
+ $('empty').hidden=!!list.length;
+ $('empty').textContent=report.alerts.length?L('Совпадений нет. Измени запрос или сбрось фильтры.','No matches. Change the search or clear filters.'):report.summary.total_events_parsed?L('Сигналов в отчёте нет.','No alerts in this report.'):L('Не удалось распознать события. Проверь формат журнала.','No events recognized. Check the log format.');
+ $('range').textContent=list.length?(start+1)+'–'+Math.min(start+10,list.length)+L(' из ',' of ')+list.length:L('0 сигналов','0 alerts');
+ $('prev').disabled=!page;$('next').disabled=start+10>=list.length;
+ $('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(list.length/10));
+}
+function detail(a){
+ const fields=[[L('Узел','Host'),a.host],[L('IP-адрес','IP address'),a.source_ip],[L('Пользователь','User'),a.target_user],[L('Начало','First seen'),a.timestamp_first],[L('Конец','Last seen'),a.timestamp_last],[L('События','Events'),a.event_count],['MITRE ATT&CK',a.mitre_technique],[L('Правило Wazuh','Wazuh rule'),a.wazuh_rule_equivalent]];
+ $('detail').innerHTML='<div class="spread"><div class="flex">'+pill(a.severity)+'<code>'+esc(a.rule_id)+'</code></div><button class="round" data-close aria-label="'+L('Закрыть','Close')+'">'+icon('close')+'</button></div><h2 style="margin-top:20px">'+esc(titleOf(a))+'</h2><p>'+esc(a.title)+'</p><p>'+esc(a.description)+'</p><dl>'+fields.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><h3>'+L('Исходные записи','Evidence')+' ('+a.evidence.length+')</h3>'+a.evidence.map(e=>'<pre>'+esc(e)+'</pre>').join('')+'<h3>'+L('Рекомендации из отчёта','Recommended actions')+'</h3><ol>'+a.remediation.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol>';
+ $('detail').showModal();$('detail').scrollTop=0;
+}
+
+
+$('query').oninput=filter;$('severity').onchange=$('host').onchange=filter;
+$('clear').onclick=resetFilters;$('clearChart').onclick=()=>{$('severity').value='';filter()};
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+$('reset').onclick=()=>{loadReport(sample,'sample_report.json');window.scrollTo(0,0)};
+$('save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ link.download='log-sentinel-report.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-close]');
+ if(btn)btn.closest('dialog').close();
+ if(e.target.tagName==='DIALOG'){
+   const r=e.target.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
+ }
+});
+function hints(){
+$('hint').textContent=key?L('Перетащи журналы или отчёт','Drop logs or a report here'):L('Перетащи JSON-отчёт','Drop a JSON report here');
+$('accept').textContent=key?L('LOG, TXT, CSV, JSON, JSONL · до 40 файлов, всего 10 МБ','LOG, TXT, CSV, JSON, JSONL · 40 files, 10 MB total'):L('Log Sentinel · один файл до 10 МБ','Log Sentinel · one file up to 10 MB');
+$('privacy').textContent=key?L('Журналы обрабатывает Python на этом компьютере. Готовый JSON-отчёт открывай отдельно.','Python processes logs on this computer. Open a JSON report separately.'):L('Файл обрабатывается в браузере. Для анализа исходных журналов запусти gui.py из комплекта.','The browser reads the report. Launch the desktop app for raw logs.');
+$('mode').textContent=$('privacy').textContent;
+$('files').multiple=!!key;$('files').accept=key?'.json,.jsonl,.csv,.log,.txt':'.json';
+}
+$('help').onclick=()=>$('info').showModal();
+$('open').onclick=()=>{$('error').textContent='';$('importer').showModal()};
+$('choose').onclick=()=>$('files').click();
+$('files').onchange=e=>{processFiles([...e.target.files]);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');processFiles([...e.dataTransfer.files])};
+function encode(f){
+ return new Promise((resolve,reject)=>{
+   const r=new FileReader();
+   r.onload=()=>resolve({name:f.name,data:r.result.split(',')[1]});
+   r.onerror=()=>reject(Error(L('Не удалось прочитать файл','Cannot read file')));r.readAsDataURL(f);
+ });
+}
+async function processFiles(files){
+ if(!files.length||$('choose').disabled)return;
+ $('choose').disabled=true;$('choose').textContent=L('Чтение…','Reading…');$('error').textContent='';
+ try{
+   if(files.length>40||files.reduce((n,f)=>n+f.size,0)>10485760)throw Error(L('Лимит — 40 файлов общим размером до 10 МБ.','Choose up to 40 files totalling 10 MB or less.'));
+   for(const file of files.filter(f=>/\.json$/i.test(f.name))){
+     let data;
+     try{data=JSON.parse(await file.text())}catch{throw Error(L('Не удалось прочитать JSON. Проверь формат файла.','Cannot parse JSON. Check the format.'))}
+     if(data?.tool==='Log Sentinel'||data?.alerts){
+       if(files.length>1)throw Error(L('Открой отчёт отдельно от журналов.','Open reports separately from logs.'));
+       loadReport(data,file.name);return;
+     }
+   }
+   if(!key)throw Error(L('Здесь можно открыть только JSON-отчёт Log Sentinel. Для анализа журналов запусти gui.py.','Choose a Log Sentinel JSON report. Launch the desktop app to analyze logs.'));
+   if(files.some(f=>!/\.(jsonl?|log|txt|csv)$/i.test(f.name)))throw Error(L('Формат файла не поддерживается.','Unsupported file type.'));
+   const res=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json','X-Local':key},body:JSON.stringify(await Promise.all(files.map(encode)))});
+   if(!res.ok)throw Error(L('Анализ не выполнен. Проверь формат журналов.','Analysis failed. Check the log format.'));
+   loadReport(await res.json(),files.length===1?files[0].name:word(files.length,'файл','файла','файлов'));fileCount=files.length;
+ }catch(e){
+   $('error').textContent=e instanceof TypeError?L('Не удалось обработать данные. Проверь файл и подключение к локальному приложению.','Cannot process the data. Check the file and the local app.'):e.message;
+ }finally{
+   $('choose').disabled=false;$('choose').textContent=L('Выбрать файлы','Choose files');
+   if(!$('error').textContent){$('importer').close();window.scrollTo(0,0)}
+ }
+}
+/*workspace.js*/
+/*pdf.js*/
+start();
+</script>
+<script>/*vendor/jspdf.umd.min.js*/</script></html>

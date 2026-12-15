@@ -7,3 +7,11 @@ build/
 *.egg-info/
 .venv/
 venv/
+
+# Local GUI outputs
+/Log-Sentinel.html
+/Log-Sentinel-*-Windows-x64.exe
+/Report.pdf
+/windows/runtime.zip
+/windows/icon.syso
+/windows/python-*-embed-amd64.zip
